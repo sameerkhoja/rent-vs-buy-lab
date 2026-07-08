@@ -1,0 +1,7 @@
+{
+  "scripts": {
+    "dev": "node local-server.js"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

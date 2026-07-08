@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rent vs Buy Tradeoff Lab</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="workspace">
+        <aside class="controls" aria-label="Scenario assumptions">
+          <div class="brand">
+            <span class="mark" aria-hidden="true">$</span>
+            <div>
+              <h1>Rent vs Buy Lab</h1>
+              <p>Compare home equity against investing the same cash in an S&P 500 style portfolio.</p>
+            </div>
+          </div>
+
+          <form id="scenarioForm" class="form-grid">
+            <fieldset>
+              <legend>Location and Home</legend>
+              <label>
+                ZIP code
+                <input id="zip" type="text" inputmode="numeric" pattern="[0-9]*" value="94110" maxlength="5" />
+              </label>
+              <div class="two-col">
+                <label>
+                  Bedrooms
+                  <input id="beds" type="number" min="1" max="6" step="1" value="2" />
+                </label>
+                <label>
+                  Years
+                  <input id="years" type="number" min="1" max="40" step="1" value="10" />
+                </label>
+              </div>
+              <label>
+                Home price estimate
+                <input id="homePrice" type="number" min="50000" step="10000" value="1100000" />
+              </label>
+              <label>
+                Monthly rent estimate
+                <input id="monthlyRent" type="number" min="500" step="100" value="4200" />
+              </label>
+              <div class="market-source">
+                <div>
+                  <strong id="dataSourceTitle">Market data</strong>
+                  <span id="dataSourceText">Enter a ZIP to fetch ACS market estimates.</span>
+                </div>
+                <button id="refreshMarket" type="button">Refresh</button>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Buying Costs</legend>
+              <div class="two-col">
+                <label>
+                  Down payment %
+                  <input id="downPaymentPct" type="number" min="0" max="100" step="1" value="20" />
+                </label>
+                <label>
+                  Mortgage %
+                  <input id="mortgageRate" type="number" min="0" max="15" step="0.05" value="6.75" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Property tax %
+                  <input id="propertyTaxPct" type="number" min="0" max="5" step="0.05" value="1.18" />
+                </label>
+                <label>
+                  Insurance / mo
+                  <input id="insuranceMonthly" type="number" min="0" step="25" value="180" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Maintenance %
+                  <input id="maintenancePct" type="number" min="0" max="6" step="0.1" value="1.0" />
+                </label>
+                <label>
+                  HOA / mo
+                  <input id="hoaMonthly" type="number" min="0" step="25" value="250" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Buy closing %
+                  <input id="buyClosingPct" type="number" min="0" max="10" step="0.1" value="2.0" />
+                </label>
+                <label>
+                  Sell cost %
+                  <input id="sellCostPct" type="number" min="0" max="12" step="0.1" value="6.0" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  PMI annual %
+                  <input id="pmiPct" type="number" min="0" max="3" step="0.05" value="0.65" />
+                </label>
+                <label>
+                  Owner utility / mo
+                  <input id="ownerUtilityMonthly" type="number" min="0" step="50" value="0" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Market Assumptions</legend>
+              <div class="two-col">
+                <label>
+                  S&P return %
+                  <input id="stockReturnPct" type="number" min="-20" max="25" step="0.1" value="7.0" />
+                </label>
+                <label>
+                  Tax drag %
+                  <input id="stockTaxDragPct" type="number" min="0" max="5" step="0.1" value="0.7" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Home appreciation %
+                  <input id="homeAppreciationPct" type="number" min="-10" max="15" step="0.1" value="3.0" />
+                </label>
+                <label>
+                  Rent growth %
+                  <input id="rentGrowthPct" type="number" min="-5" max="15" step="0.1" value="3.5" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Renter insurance / mo
+                  <input id="renterInsuranceMonthly" type="number" min="0" step="10" value="25" />
+                </label>
+                <label>
+                  Mortgage term
+                  <select id="mortgageTermYears">
+                    <option value="30" selected>30 years</option>
+                    <option value="20">20 years</option>
+                    <option value="15">15 years</option>
+                  </select>
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Property tax growth %
+                  <input id="propertyTaxGrowthPct" type="number" min="-5" max="15" step="0.1" value="3.0" />
+                </label>
+                <label>
+                  Insurance growth %
+                  <input id="insuranceGrowthPct" type="number" min="-5" max="25" step="0.1" value="4.0" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Refinance and Taxes</legend>
+              <div class="two-col">
+                <label>
+                  Refinance
+                  <select id="refiEnabled">
+                    <option value="0" selected>Off</option>
+                    <option value="1">On</option>
+                  </select>
+                </label>
+                <label>
+                  Refi year
+                  <input id="refiYear" type="number" min="1" max="40" step="1" value="3" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Refi rate %
+                  <input id="refiRate" type="number" min="0" max="15" step="0.05" value="5.25" />
+                </label>
+                <label>
+                  Refi cost %
+                  <input id="refiCostPct" type="number" min="0" max="8" step="0.1" value="1.0" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Tax bracket %
+                  <input id="marginalTaxRatePct" type="number" min="0" max="60" step="1" value="32" />
+                </label>
+                <label>
+                  Standard deduction
+                  <input id="standardDeduction" type="number" min="0" step="500" value="29200" />
+                </label>
+              </div>
+              <label>
+                Other itemized deductions
+                <input id="otherItemizedDeductions" type="number" min="0" step="500" value="0" />
+              </label>
+              <div class="two-col">
+                <label>
+                  SALT cap
+                  <input id="saltCap" type="number" min="0" step="500" value="10000" />
+                </label>
+                <label>
+                  Stock gains tax %
+                  <input id="stockCapGainsTaxPct" type="number" min="0" max="40" step="1" value="15" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Home gain exclusion
+                  <input id="homeGainExclusion" type="number" min="0" step="25000" value="500000" />
+                </label>
+                <label>
+                  Home gains tax %
+                  <input id="homeCapGainsTaxPct" type="number" min="0" max="40" step="1" value="15" />
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset>
+              <legend>Risk and Life Events</legend>
+              <div class="two-col">
+                <label>
+                  Repair shock year
+                  <input id="repairShockYear" type="number" min="0" max="40" step="1" value="6" />
+                </label>
+                <label>
+                  Repair shock $
+                  <input id="repairShockAmount" type="number" min="0" step="1000" value="25000" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Special assessment year
+                  <input id="assessmentYear" type="number" min="0" max="40" step="1" value="0" />
+                </label>
+                <label>
+                  Special assessment $
+                  <input id="assessmentAmount" type="number" min="0" step="1000" value="0" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Renovation year
+                  <input id="renovationYear" type="number" min="0" max="40" step="1" value="0" />
+                </label>
+                <label>
+                  Renovation $
+                  <input id="renovationAmount" type="number" min="0" step="1000" value="0" />
+                </label>
+              </div>
+              <div class="two-col">
+                <label>
+                  Renovation recoup %
+                  <input id="renovationRecoupPct" type="number" min="0" max="150" step="5" value="60" />
+                </label>
+                <label>
+                  Renter move / yr
+                  <input id="renterMovingAnnual" type="number" min="0" step="100" value="500" />
+                </label>
+              </div>
+              <label>
+                Renter flexibility / mo
+                <input id="renterFlexibilityMonthly" type="number" min="0" step="50" value="0" />
+              </label>
+            </fieldset>
+          </form>
+        </aside>
+
+        <section class="dashboard" aria-live="polite">
+          <div class="hero">
+            <img src="assets/market-home-header.png" alt="A neighborhood home with subtle financial chart overlays" />
+            <div class="hero-overlay">
+              <p id="marketLabel">94110 market scenario</p>
+              <h2 id="headline">Calculating tradeoff...</h2>
+            </div>
+          </div>
+
+          <section class="metrics" aria-label="Summary metrics">
+            <article>
+              <span>Winner after horizon</span>
+              <strong id="winner">-</strong>
+            </article>
+            <article>
+              <span>Net worth gap</span>
+              <strong id="gap">-</strong>
+            </article>
+            <article>
+              <span>Buy net worth</span>
+              <strong id="buyNet">-</strong>
+            </article>
+            <article>
+              <span>Rent + invest net worth</span>
+              <strong id="rentNet">-</strong>
+            </article>
+          </section>
+
+          <section class="analysis-grid">
+            <article class="panel chart-panel">
+              <div class="panel-head">
+                <h3>Net Worth Over Time</h3>
+                <span id="chartHint">Annual ending values</span>
+              </div>
+              <canvas id="netWorthChart" width="960" height="420"></canvas>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Money Spent and Earned</h3>
+                <span>End of horizon</span>
+              </div>
+              <div id="cashBreakdown" class="breakdown"></div>
+            </article>
+          </section>
+
+          <section class="analysis-grid">
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Example Listings</h3>
+                <span id="listingNote">Generated from ZIP assumptions</span>
+              </div>
+              <div id="listings" class="listings"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-head">
+                <h3>Decision Readout</h3>
+                <span>Modeled monthly</span>
+              </div>
+              <div id="insights" class="insights"></div>
+            </article>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <script src="client.js?v=3"></script>
+  </body>
+</html>
